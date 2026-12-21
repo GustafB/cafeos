@@ -1,20 +1,31 @@
 {
-  host,
   vars,
   lib,
   ...
 }:
 {
+  # uv tools and GOBIN (dev/go.nix)
+  home.sessionPath = [ "$HOME/.local/bin" ];
+
+  home.sessionVariables.LESS = "-CQaix4";
+
   programs.zsh = {
     enable = true;
     enableCompletion = true;
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
 
+    autocd = true;
+
     history = {
       size = 1000000;
       save = 1000000;
+      extended = true;
+      expireDuplicatesFirst = true;
       ignoreDups = true;
+      ignoreAllDups = true;
+      findNoDups = true;
+      saveNoDups = true;
       ignoreSpace = true;
       share = true;
     };
@@ -50,9 +61,13 @@
       "..3" = "cd ../../..";
       "..4" = "cd ../../../..";
       "..5" = "cd ../../../../..";
+      "..6" = "cd ../../../../../..";
+      "..7" = "cd ../../../../../../..";
 
       # grep -> ripgrep (interactive only; aliases don't affect scripts)
       grep = "rg --color=auto";
+      egrep = "rg -E --color=auto";
+      fgrep = "rg -F --color=auto";
 
       # git
       g = "git";
@@ -70,14 +85,17 @@
       gp = "git push origin $(git rev-parse --abbrev-ref HEAD)";
       glog = "git log --oneline";
       grv = "git remote -v";
+      gog = "git log --abbrev-commit --name-status --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset'";
+      gml = "git log --stat --color --decorate --all --oneline";
+      ggr = ''git log --graph --full-history --all --pretty=format:"%h%x09%d%x20%s"'';
 
       # misc
       untar = "tar -xvf";
       act = "source ./.venv/bin/activate";
+      cdir = ''find . \( -name "*.o" -or -name "*.so" \) -exec rm {} \;'';
       win = "explorer.exe ."; # open current dir in Windows Explorer
 
       # nix
-      rb = "sudo nixos-rebuild switch --flake ~/cafeos/#${host}";
       nx = "nix-shell --run zsh";
     }
     // lib.optionalAttrs (vars.wsl or false) {
@@ -92,11 +110,37 @@
     initContent = ''
       bindkey -e
 
+      setopt BANG_HIST HIST_REDUCE_BLANKS HIST_VERIFY HIST_BEEP
+      setopt PUSHD_IGNORE_DUPS PUSHD_MINUS EXTENDED_GLOB
+
+      KEYTIMEOUT=1
+      WORDCHARS='*?_-[]~=./&;!#$%^(){}<>'
+
+      # completion quality & UI
+      zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}' 'r:|[._-]=* r:|=*'
+      zstyle ':completion:*' menu select
+      zstyle ':completion:*' list-colors ''${(s.:.)LS_COLORS}
+      # git: prefer branches, then remotes, then tags
+      zstyle ':completion:*:*:git-(checkout|switch|merge|rebase|cherry-pick|reset):*' tag-order 'heads' 'remote-heads' 'tags'
+
+      # skip commands that aren't found in PATH (keeps history clean)
+      zshaddhistory() { whence ''${''${(z)1}[1]} >| /dev/null || return 1 }
+
       # machine-local / private extras (not managed by nix)
       [[ -f "$HOME/priv/saporo_env" ]] && source "$HOME/priv/saporo_env"
       [[ -f "$HOME/.zsh_local" ]] && source "$HOME/.zsh_local"
 
       # --- functions ---
+      timezsh() {
+        local shell=''${1-$SHELL}
+        for i in $(seq 1 10); do /usr/bin/time -f "%e" "$shell" -i -c exit; done
+      }
+
+      # grep processes (avoid matching grep itself)
+      pps() {
+        ps aux | grep --color=auto -i "[''${1[1]}]''${1[2,-1]}"
+      }
+
       # git diff fuzzy picker
       gfd() {
         local preview='git diff --color=always -- {-1}'
@@ -106,7 +150,17 @@
       # saporo docker helpers
       dsql() { docker exec "$(docker ps -q -f name=psql)" psql -U postgres main -c "$1"; }
       isql() { docker exec -it "$(docker ps -q -f name=psql)" psql -U postgres main; }
-      mg()   { docker exec -it "$(docker ps -q -f name=mg)" mgconsole --term-colors=true; }
+      mg() {
+        local id=$(docker ps -q -f name=mg)
+        if (( $# )); then
+          # mgconsole silently ignores a statement without a trailing ; (extra ones are harmless)
+          print -r -- "$*;" | docker exec -i "$id" mgconsole ''${MG_FORMAT:+--output-format=$MG_FORMAT}
+        elif [[ ! -t 0 ]]; then
+          docker exec -i "$id" mgconsole ''${MG_FORMAT:+--output-format=$MG_FORMAT}
+        else
+          docker exec -it "$id" mgconsole --term-colors=true
+        fi
+      }
     '';
   };
 }

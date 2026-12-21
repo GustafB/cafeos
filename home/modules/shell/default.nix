@@ -5,6 +5,8 @@
   imports = [
     ./packages.nix
     ./zsh.nix
+    ./readline.nix
+    ./rebuild.nix
     ./atuin.nix
     ./starship.nix
     ./fzf.nix

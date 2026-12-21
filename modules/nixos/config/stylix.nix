@@ -23,7 +23,7 @@ lib.mkIf vars.gui {
     # Palette seed AND the image hyprpaper paints (hyprpaper.nix reads the
     # same vars.wallpaper; its Stylix target stays disabled for multi-monitor
     # control).
-    image = ../../home/modules/hyprland/config/assets/wallpapers/${vars.wallpaper};
+    image = ../../../home/modules/hyprland/config/assets/wallpapers/${vars.wallpaper};
 
     cursor = {
       package = pkgs.bibata-cursors;

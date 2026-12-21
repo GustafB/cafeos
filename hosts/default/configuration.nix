@@ -10,20 +10,20 @@
     ./hardware.nix
     ./users.nix
 
-    ../../modules/config/il8.nix
-    ../../modules/config/xdg.nix
-    ../../modules/config/security.nix
-    ../../modules/config/fonts.nix
-    ../../modules/config/garbage-collection.nix
-    ../../modules/config/virtualization.nix
+    ../../modules/nixos/config/il8.nix
+    ../../modules/nixos/config/xdg.nix
+    ../../modules/nixos/config/security.nix
+    ../../modules/nixos/config/fonts.nix
+    ../../modules/nixos/config/garbage-collection.nix
+    ../../modules/nixos/config/virtualization.nix
 
-    ../../modules/hardware/graphics.nix
-    ../../modules/hardware/nvidia.nix
-    ../../modules/hardware/bluetooth.nix
+    ../../modules/nixos/hardware/graphics.nix
+    ../../modules/nixos/hardware/nvidia.nix
+    ../../modules/nixos/hardware/bluetooth.nix
 
-    ../../modules/programs
+    ../../modules/nixos/programs
 
-    ../../modules/services
+    ../../modules/nixos/services
   ];
 
   boot.loader.systemd-boot.enable = true;

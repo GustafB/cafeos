@@ -15,6 +15,7 @@ let
   #   - WSL: there is no Linux 1Password app. The desktop app runs on Windows;
   #     we sign via its WSL bridge binary and route SSH auth through Windows'
   #     ssh.exe using native WSL interop (no socket forwarding needed).
+  #   - macOS: overridden in home/modules/darwin/git.nix.
   opSshSign =
     if isWsl then
       "/mnt/c/Users/${vars.windowsUsername}/AppData/Local/Microsoft/WindowsApps/op-ssh-sign-wsl.exe"
@@ -37,6 +38,8 @@ in
   programs.git = {
     enable = true;
     package = pkgs.gitFull;
+    lfs.enable = true;
+    ignores = lib.splitString "\n" (lib.fileContents ./gitignore_global);
 
     # Everything now lives under `settings`, which renders through
     # lib.generators.toGitINI just like the old `extraConfig` did — so nested
@@ -48,10 +51,17 @@ in
         signingKey = gitPublicKey;
       };
 
+      github.user = gitUsername;
       push.default = "current";
-      merge.stat = "true";
+      merge = {
+        stat = "true";
+        conflictstyle = "diff3";
+      };
+      diff.colorMoved = "default";
       core = {
         whitespace = "fix,-indent-with-non-tab,trailing-space,cr-at-eol";
+        autocrlf = false;
+        safecrlf = false;
       }
       // lib.optionalAttrs isWsl {
         # Use the Windows OpenSSH client so SSH auth (push/pull, signing) is
@@ -82,6 +92,20 @@ in
         au = "add -u";
         one = "log --oneline";
         p = "!git push origin $(git rev-parse --abbrev-ref HEAD)";
+        co = "checkout";
+        ci = "commit";
+        st = "status";
+        br = "branch";
+        dbr = "branch -d";
+        hist = "log --pretty=format:'%h %ad | %s%d [%an]' --graph --date=short";
+        lg = "log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit --date=relative";
+        type = "cat-file -t";
+        dump = "cat-file -p";
+        pom = "push origin master";
+        pod = "push origin dev";
+        gpr = "pull --rebase";
+        gprud = "pull --rebase upstream dev";
+        root = "rev-parse --show-toplevel";
       };
     };
   };
@@ -89,4 +113,7 @@ in
   programs.lazygit = {
     enable = true;
   };
+
+  # also registers gh as git's credential helper for github.com
+  programs.gh.enable = true;
 }

@@ -1,0 +1,78 @@
+/node_modules
+.env
+composer.lock
+yarn.lock
+*~
+.\#*
+*\#
+
+# Compiled source #
+###################
+*.com
+*.class
+*.dll
+*.exe
+*.o
+*.so
+
+# Packages #
+############
+# it's better to unpack these files and commit the raw source
+# git has its own built in compression methods
+*.7z
+*.dmg
+*.gz
+*.iso
+*.jar
+*.rar
+*.tar
+*.zip
+
+# Logs and databases #
+######################
+*.log
+*.sqlite
+
+# OS generated files #
+######################
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# golang #
+##########
+go.work.sum
+
+# conda & venvs #
+miniconda3
+.npm
+.nvm
+go
+venv
+anaconda3
+.node_repl_history
+.zsh_history
+.cargo
+.oh-my-zsh
+.wget-hsts
+privatekey
+.zplug
+.cache
+.clangd
+.rustup
+.local
+.semgrep
+.vite-plugin-mkcert
+.zsh
+.docker
+.dbus
+.conda
+.gnupg
+.git
+
+**/.claude
+**/.claude/

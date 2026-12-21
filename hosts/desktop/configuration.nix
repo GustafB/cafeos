@@ -10,7 +10,7 @@
     ./hardware.nix
     ./users.nix
 
-    ../../modules
+    ../../modules/nixos
   ];
 
   boot.loader.systemd-boot.enable = true;

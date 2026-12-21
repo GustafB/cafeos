@@ -8,7 +8,11 @@
     gomodifytags
     gotests
     go-tools
-    go-tools
+
+    # grpc codegen
+    protobuf
+    protoc-gen-go
+    protoc-gen-go-grpc
   ];
 
   programs.go = {

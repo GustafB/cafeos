@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  # lets update-flake-lock.yml start a run on its branch
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Evaluation catches renamed packages and removed options without building
+  # anything heavy. The desktops stop here: Hyprland and the NVIDIA drivers
+  # are too much for a hosted runner.
+  eval:
+    name: Evaluate ${{ matrix.host }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: desktop
+            attr: nixosConfigurations.desktop.config.system.build.toplevel
+          - host: laptop
+            attr: nixosConfigurations.laptop.config.system.build.toplevel
+          - host: wsl
+            attr: nixosConfigurations.wsl.config.system.build.toplevel
+          - host: macbook
+            attr: darwinConfigurations.macbook.system
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@main
+      - run: nix eval --raw ".#${{ matrix.attr }}.drvPath"
+
+  build-wsl:
+    name: Build wsl
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@main
+      - run: nix build --no-link .#nixosConfigurations.wsl.config.system.build.toplevel
+
+  build-macbook:
+    name: Build macbook
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@main
+      - run: nix build --no-link .#darwinConfigurations.macbook.system

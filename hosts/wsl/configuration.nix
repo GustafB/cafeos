@@ -15,7 +15,7 @@
     # The shared module tree. Everything desktop-specific is gated behind
     # `vars.gui`, which is false for this host, so only the portable bits
     # (locale, nix settings, zsh, ssh, openssh, gc) actually take effect.
-    ../../modules
+    ../../modules/nixos
   ];
 
   wsl = {

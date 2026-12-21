@@ -1,5 +1,6 @@
 {
   pkgs,
+  lib,
   config,
   ...
 }:
@@ -51,11 +52,14 @@
 
     # additional
     marksman
-    xclip
-    wl-clipboard
     codespell
     gitlint
     lazygit
+  ]
+  # macOS has pbcopy/pbpaste built in
+  ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+    xclip
+    wl-clipboard
   ];
 
   home.sessionVariables.EDITOR = "nvim";
