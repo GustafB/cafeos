@@ -11,5 +11,6 @@
     ../../home/modules/dev
     ../../home/modules/shell
     ../../home/modules/programs
+    ../../home/modules/darwin
   ];
 }
