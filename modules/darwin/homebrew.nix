@@ -26,16 +26,17 @@
 
     brews = [
       "bcrypt"
-      "duti"
       # ghostty's tmux tabs look for it under /opt/homebrew
       "tmux"
       {
         name = "felixkratz/formulae/borders";
         trusted = true;
+        start_service = true;
       }
       {
         name = "felixkratz/formulae/sketchybar";
         trusted = true;
+        start_service = true;
       }
       {
         name = "depot/tap/depot";

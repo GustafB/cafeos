@@ -4,9 +4,6 @@
   ...
 }:
 {
-  # scripts from the dotfiles clone (tmux-sessionizer & co)
-  home.sessionPath = [ "$HOME/bin" ];
-
   programs.zsh = {
     shellAliases = {
       rb = lib.mkForce ''sudo darwin-rebuild switch --flake "$HOME/cafeos#${host}"'';
@@ -22,6 +19,8 @@
         export HOMEBREW_PREFIX=/opt/homebrew
         path+=(/opt/homebrew/bin /opt/homebrew/sbin)
       fi
+      # leftover scripts in the dotfiles clone, also behind nix
+      [[ -d $HOME/bin ]] && path+=($HOME/bin)
 
       # A new tmux pane can still report its pre-tiling width at the first prompt, so
       # PROMPT_SP's line wraps and leaves a stray %; a fresh shell has no output to mark
@@ -33,7 +32,7 @@
       tmux_sessionizer() {
         local selected
         selected=$(find ~/saporo ~/dotfiles ~/cafeos ~/code ~/tmp ~/notes -mindepth 1 -maxdepth 1 -type d 2>/dev/null | fzf)
-        [[ -n $selected ]] && ~/bin/tmux-sessionizer "$selected"
+        [[ -n $selected ]] && tmux-sessionizer "$selected"
       }
       tmux_sessionizer_widget() {
         local saved_buffer="$BUFFER" saved_cursor="$CURSOR"
