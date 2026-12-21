@@ -15,9 +15,13 @@ let
   #   - WSL: there is no Linux 1Password app. The desktop app runs on Windows;
   #     we sign via its WSL bridge binary and route SSH auth through Windows'
   #     ssh.exe using native WSL interop (no socket forwarding needed).
+  #   - macOS: the app has to live in /Applications (installed outside nix)
+  #     and ships op-ssh-sign in its bundle.
   opSshSign =
     if isWsl then
       "/mnt/c/Users/${vars.windowsUsername}/AppData/Local/Microsoft/WindowsApps/op-ssh-sign-wsl.exe"
+    else if pkgs.stdenv.hostPlatform.isDarwin then
+      "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
     else
       lib.getExe' pkgs._1password-gui "op-ssh-sign";
 in

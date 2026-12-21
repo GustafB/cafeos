@@ -8,6 +8,8 @@
     hyprland.url = "github:hyprwm/Hyprland";
     nixos-wsl.url = "github:nix-community/NixOS-WSL/main";
     nixos-wsl.inputs.nixpkgs.follows = "nixpkgs";
+    nix-darwin.url = "github:nix-darwin/nix-darwin/master";
+    nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
     stylix.url = "github:danth/stylix";
     stylix.inputs.nixpkgs.follows = "nixpkgs";
   };
@@ -17,11 +19,30 @@
       self,
       nixpkgs,
       home-manager,
+      nix-darwin,
       ...
     }@inputs:
 
     let
       username = "cafebabe";
+
+      # home-manager wiring shared by NixOS and nix-darwin hosts.
+      mkHome =
+        { host, vars }:
+        {
+          home-manager.extraSpecialArgs = {
+            inherit
+              inputs
+              username
+              host
+              vars
+              ;
+          };
+          home-manager.useGlobalPkgs = true;
+          home-manager.useUserPackages = true;
+          home-manager.backupFileExtension = "backup";
+          home-manager.users.${username} = import ./hosts/${host}/home.nix;
+        };
 
       # Build a NixOS system for a host directory under ./hosts.
       # Each host carries its own variables.nix (see `vars`), which drives
@@ -54,20 +75,35 @@
             ./hosts/${host}/configuration.nix
             inputs.stylix.nixosModules.stylix
             home-manager.nixosModules.home-manager
-            {
-              home-manager.extraSpecialArgs = {
-                inherit
-                  inputs
-                  username
-                  host
-                  vars
-                  ;
-              };
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.backupFileExtension = "backup";
-              home-manager.users.${username} = import ./hosts/${host}/home.nix;
-            }
+            (mkHome { inherit host vars; })
+          ];
+        };
+
+      # Build a nix-darwin system. Shares home/modules with the NixOS hosts;
+      # the system layer comes from modules/darwin instead of modules/nixos.
+      mkDarwin =
+        {
+          host,
+          system ? "aarch64-darwin",
+        }:
+        let
+          vars = import ./hosts/${host}/variables.nix;
+        in
+        nix-darwin.lib.darwinSystem {
+          specialArgs = {
+            inherit
+              inputs
+              system
+              username
+              host
+              vars
+              ;
+          };
+          modules = [
+            { nixpkgs.hostPlatform = system; }
+            ./hosts/${host}/configuration.nix
+            home-manager.darwinModules.home-manager
+            (mkHome { inherit host vars; })
           ];
         };
     in
@@ -83,6 +119,10 @@
         desktop = mkHost { host = "desktop"; };
         laptop = mkHost { host = "laptop"; };
         wsl = mkHost { host = "wsl"; };
+      };
+
+      darwinConfigurations = {
+        macbook = mkDarwin { host = "macbook"; };
       };
     };
 }

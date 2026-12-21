@@ -2,8 +2,13 @@
   host,
   vars,
   lib,
+  pkgs,
   ...
 }:
+let
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
+  rebuild = if isDarwin then "darwin-rebuild" else "nixos-rebuild";
+in
 {
   programs.zsh = {
     enable = true;
@@ -77,7 +82,7 @@
       win = "explorer.exe ."; # open current dir in Windows Explorer
 
       # nix
-      rb = "sudo nixos-rebuild switch --flake ~/cafeos/#${host}";
+      rb = "sudo ${rebuild} switch --flake ~/cafeos/#${host}";
       nx = "nix-shell --run zsh";
     }
     // lib.optionalAttrs (vars.wsl or false) {
@@ -89,7 +94,11 @@
       "ssh-add" = "ssh-add.exe";
     };
 
-    initContent = ''
+    initContent = lib.optionalString isDarwin ''
+      # GUI apps and a few taps still come from homebrew
+      [[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv)"
+    ''
+    + ''
       bindkey -e
 
       # machine-local / private extras (not managed by nix)
