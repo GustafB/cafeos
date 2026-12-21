@@ -6,7 +6,11 @@ start-at-login = true
 persistent-workspaces = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']
 after-login-command = []
 # bar may start before aerospace at login; sync the workspace highlight once up
-after-startup-command = ['exec-and-forget PATH="$HOME/homebrew/bin:/opt/homebrew/bin:$PATH" sketchybar --update']
+after-startup-command = [
+  'exec-and-forget PATH="$HOME/homebrew/bin:/opt/homebrew/bin:$PATH" sketchybar --update',
+  # window previews and the cmd-tab switcher
+  'exec-and-forget open -a DockDoor',
+]
 
 enable-normalization-flatten-containers = true
 enable-normalization-opposite-orientation-for-nested-containers = true
@@ -37,13 +41,11 @@ outer.top = 8
 
 [mode.main.binding]
 alt-enter = 'exec-and-forget open -na Ghostty'
-alt-shift-enter = 'exec-and-forget open -a Raycast'
 # closes a tmux tab in Ghostty when there are several, else plain 'close'
 alt-q = 'exec-and-forget ~/.config/aerospace/close.sh'
 alt-shift-f = 'layout floating tiling'
 alt-shift-i = 'layout horizontal vertical'
 alt-ctrl-l = 'exec-and-forget pmset displaysleepnow'
-alt-v = 'exec-and-forget open raycast://extensions/raycast/clipboard-history/clipboard-history'
 alt-slash = 'exec-and-forget open ~/cafeos/home/modules/darwin/desktop/aerospace/aerospace.toml'
 
 alt-h = 'focus left'

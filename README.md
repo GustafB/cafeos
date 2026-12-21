@@ -42,7 +42,7 @@ Linux one with the same modifier (Alt) and bindings:
 | eww | SketchyBar |
 | hyprland borders | JankyBorders |
 | kitty | Ghostty |
-| rofi | Raycast |
+| rofi | Spotlight |
 
 ## Layout
 
@@ -84,8 +84,8 @@ then run the first switch:
 sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake "$HOME/cafeos#macbook"
 ```
 
-Homebrew, the Xcode command line tools, 1Password, Karabiner-Elements and
-Raycast are assumed to be installed already. home-manager won't replace existing symlinks
+Homebrew, the Xcode command line tools, 1Password and Karabiner-Elements are
+assumed to be installed already. home-manager won't replace existing symlinks
 such as `~/.zshrc`, so remove those first. macOS asks for Accessibility access
 for AeroSpace on first launch, and SketchyBar needs it too for the Wi-Fi and
 battery popovers.

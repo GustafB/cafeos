@@ -5,7 +5,7 @@
 }:
 # The macOS desktop, counterpart to ../../desktop on Linux:
 #   Hyprland -> AeroSpace, eww -> SketchyBar, hyprland borders -> JankyBorders,
-#   kitty -> Ghostty. The apps themselves come from homebrew
+#   kitty -> Ghostty, rofi -> Spotlight. The apps themselves come from homebrew
 #   (modules/darwin/homebrew.nix); this module owns their config.
 let
   brew = "/opt/homebrew/bin";

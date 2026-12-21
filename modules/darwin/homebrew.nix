@@ -47,9 +47,9 @@
       }
     ];
 
-    # Raycast and Karabiner-Elements are also required by the desktop but
-    # were installed by hand at older versions; brew can only take them over
-    # by reinstalling (`brew install --cask --force`), so they stay manual.
+    # Karabiner-Elements is also required by the desktop but was installed by
+    # hand at an older version; brew can only take it over by reinstalling
+    # (`brew install --cask --force`), so it stays manual.
     casks = [
       "1password-cli"
       "dockdoor"
