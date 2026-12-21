@@ -1,7 +1,6 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 {
   home.packages = with pkgs; [
-    coreutils
     vim
     wget
     ripgrep
@@ -13,7 +12,6 @@
     unrar
     tree
     gnumake
-    gnused
     nmap
     ffmpeg
 
@@ -21,5 +19,11 @@
     certigo
     mkcert
     nssTools # mkcert needs certutil for the browser trust stores
+  ]
+  # On macOS these would shadow the BSD tools in /usr/bin (`sed -i ''` and
+  # friends); the darwin module installs coreutils with a g prefix instead.
+  ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+    coreutils
+    gnused
   ];
 }

@@ -5,9 +5,8 @@
   homebrew = {
     enable = true;
 
-    # "none" leaves anything installed by hand alone. Switch to "uninstall"
-    # once this list is the whole truth.
-    onActivation.cleanup = "none";
+    # This list is the whole truth: anything else in brew is removed on rebuild.
+    onActivation.cleanup = "uninstall";
 
     taps = [
       {
@@ -26,6 +25,10 @@
 
     brews = [
       "bcrypt"
+      # tmux plugins need bash 4+, and tmux started from ghostty has no nix on PATH
+      "bash"
+      # the hf cli's venv (~/.hf-cli) is built on it
+      "python@3.14"
       # ghostty's tmux tabs look for it under /opt/homebrew
       "tmux"
       {
@@ -44,11 +47,15 @@
       }
     ];
 
+    # Raycast and Karabiner-Elements are also required by the desktop but
+    # were installed by hand at older versions; brew can only take them over
+    # by reinstalling (`brew install --cask --force`), so they stay manual.
     casks = [
       "1password-cli"
       "dockdoor"
       "font-jetbrains-mono-nerd-font"
       "font-sketchybar-app-font"
+      "ghostty"
       "libreoffice"
       "localsend"
       {

@@ -1,13 +1,10 @@
 {
   lib,
-  host,
   ...
 }:
 {
   programs.zsh = {
     shellAliases = {
-      rb = lib.mkForce ''sudo darwin-rebuild switch --flake "$HOME/cafeos#${host}"'';
-
       # Claude Code on the work account (separate login, shared memory/skills/settings)
       claude-work = ''CLAUDE_CONFIG_DIR="$HOME/.claude-work" claude'';
     };
