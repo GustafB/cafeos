@@ -1,4 +1,9 @@
-{ pkgs, config, ... }:
+{
+  pkgs,
+  lib,
+  config,
+  ...
+}:
 {
   imports = [
     ./scripts/rofi-launcher.nix
@@ -16,7 +21,8 @@
         show-icons = true;
         icon-theme = "Papirus-Dark";
         location = 0;
-        font = "JetBrainsMono Nerd Font Mono 12";
+        # stylix sets this too, at its popup size
+        font = lib.mkForce "JetBrainsMono Nerd Font Mono 12";
         drun-display-format = "{name}";
         display-drun = "󰀻  Apps";
         display-run = "󰅴  Run";
