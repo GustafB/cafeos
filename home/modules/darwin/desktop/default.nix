@@ -29,6 +29,21 @@ in
     "ghostty".source = ./ghostty;
   };
 
+  # DockDoor's own window switcher takes over cmd-tab. Unlike the native
+  # switcher it honours the filters, which is what keeps Finder out of the list.
+  targets.darwin.defaults."com.ethanbills.DockDoor" = {
+    # tab (48) + command
+    UserKeybind = builtins.toJSON {
+      keyCode = 48;
+      modifierFlags = 1048840;
+    };
+    instantWindowSwitcher = true;
+    appNameFilters = [ "com.apple.finder" ];
+    windowTitleFilters = [ "Finder" ];
+    enableCmdTabEnhancements = true;
+    enableDockLocking = true;
+  };
+
   # Both helpers are built with Apple's toolchain (Xcode command line tools)
   # outside the store, and only rebuilt when their sources change.
   home.activation = {
