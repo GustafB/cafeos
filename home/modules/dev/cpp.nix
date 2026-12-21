@@ -20,6 +20,7 @@
     gnumake
     pkg-config
     ccache
+    include-what-you-use
 
     # LSP + formatting/linting for Neovim (clangd, clang-format, clang-tidy)
     clang-tools

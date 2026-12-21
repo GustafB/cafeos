@@ -97,7 +97,7 @@
       win = "explorer.exe ."; # open current dir in Windows Explorer
 
       # nix
-      rb = "sudo nixos-rebuild switch --flake ~/cafeos/#${host}";
+      rb = ''sudo nixos-rebuild switch --flake "$HOME/cafeos#${host}"'';
       nx = "nix-shell --run zsh";
     }
     // lib.optionalAttrs (vars.wsl or false) {

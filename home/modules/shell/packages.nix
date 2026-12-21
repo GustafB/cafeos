@@ -14,5 +14,12 @@
     tree
     gnumake
     gnused
+    nmap
+    ffmpeg
+
+    # certificates
+    certigo
+    mkcert
+    nssTools # mkcert needs certutil for the browser trust stores
   ];
 }

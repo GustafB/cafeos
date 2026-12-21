@@ -1,0 +1,59 @@
+{
+  # Homebrew covers what nix can't do well on macOS: GUI apps (which need a
+  # stable path in /Applications for Accessibility grants) and a few formulae
+  # that aren't in nixpkgs. Everything else comes from home/modules.
+  homebrew = {
+    enable = true;
+
+    # "none" leaves anything installed by hand alone. Switch to "uninstall"
+    # once this list is the whole truth.
+    onActivation.cleanup = "none";
+
+    taps = [
+      {
+        name = "felixkratz/formulae";
+        trusted = true;
+      }
+      {
+        name = "nikitabobko/tap";
+        trusted = true;
+      }
+      {
+        name = "depot/tap";
+        trusted = true;
+      }
+    ];
+
+    brews = [
+      "bcrypt"
+      "duti"
+      # ghostty's tmux tabs look for it under /opt/homebrew
+      "tmux"
+      {
+        name = "felixkratz/formulae/borders";
+        trusted = true;
+      }
+      {
+        name = "felixkratz/formulae/sketchybar";
+        trusted = true;
+      }
+      {
+        name = "depot/tap/depot";
+        trusted = true;
+      }
+    ];
+
+    casks = [
+      "1password-cli"
+      "dockdoor"
+      "font-jetbrains-mono-nerd-font"
+      "font-sketchybar-app-font"
+      "libreoffice"
+      "localsend"
+      {
+        name = "nikitabobko/tap/aerospace";
+        trusted = true;
+      }
+    ];
+  };
+}
